@@ -1,0 +1,51 @@
+name: build-windows
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:e2e
+        env: { CHROME_PATH: /usr/bin/google-chrome }
+  windows:
+    needs: test
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    strategy:
+      matrix:
+        include:
+          - target: win7
+            electron: 22.3.27       # last Electron with Windows 7/8/8.1 support (Chromium 108)
+            builder: 24.13.3
+          - target: win10
+            electron: 45.6.1        # current Electron, Windows 10/11
+            builder: 26.18.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund electron@${{ matrix.electron }} electron-builder@${{ matrix.builder }}
+      - run: node tools/build.js
+      - run: npx electron-builder --config electron-builder.${{ matrix.target }}.json --win portable --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vectra-${{ matrix.target }}
+          path: release/${{ matrix.target }}/*.exe
+      - name: Checksums
+        run: cd release/${{ matrix.target }} && sha256sum *.exe > ../../SHA256SUMS-${{ matrix.target }}.txt
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          prerelease: true
+          files: |
+            release/${{ matrix.target }}/*.exe
+            SHA256SUMS-*.txt
