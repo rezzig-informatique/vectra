@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فيكترا - برنامج الرسم المتجهي</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+ <header id="top">
+  <span id="brand">فيكترا ◆ Vectra</span>
+  <div class="menu"><button>ملف</button><div class="dd">
+    <button data-act="new">جديد <small>Ctrl+N</small></button>
+    <button data-act="open">فتح مشروع… <small>Ctrl+O</small></button>
+    <button data-act="save">حفظ المشروع <small>Ctrl+S</small></button><hr>
+    <button data-act="importSvg">استيراد SVG…</button>
+    <button data-act="importImg">استيراد صورة…</button><hr>
+    <button data-act="print">طباعة… <small>Ctrl+P</small></button>
+    <button data-act="export">تصدير (SVG / PNG / PDF)… <small>Ctrl+E</small></button>
+  </div></div>
+  <div class="menu"><button>تحرير</button><div class="dd">
+    <button data-act="undo">تراجع <small>Ctrl+Z</small></button>
+    <button data-act="redo">إعادة <small>Ctrl+Y</small></button><hr>
+    <button data-act="cut">قص <small>Ctrl+X</small></button>
+    <button data-act="copy">نسخ <small>Ctrl+C</small></button>
+    <button data-act="paste">لصق <small>Ctrl+V</small></button>
+    <button data-act="dup">تكرار <small>Ctrl+D</small></button>
+    <button data-act="del">حذف <small>Del</small></button>
+    <button data-act="selAll">تحديد الكل <small>Ctrl+A</small></button>
+  </div></div>
+  <div class="menu"><button>ترتيب</button><div class="dd">
+    <button data-act="front">إلى الأمام <small>Home</small></button>
+    <button data-act="fwd">خطوة للأمام <small>PgUp</small></button>
+    <button data-act="bwd">خطوة للخلف <small>PgDn</small></button>
+    <button data-act="back">إلى الخلف <small>End</small></button><hr>
+    <button data-act="group">تجميع <small>Ctrl+G</small></button>
+    <button data-act="ungroup">فك التجميع <small>Ctrl+Shift+G</small></button>
+    <button data-act="powerClip">PowerClip: وضع داخل حاوية (المحتوى ثم الحاوية)</button>
+    <button data-act="combine">دمج في مسار واحد <small>Ctrl+L</small></button>
+    <button data-act="breakApart">تفكيك المسار <small>Ctrl+K</small></button><hr>
+    <button data-act="stepRepeat">تكرار وتحويل (Step & Repeat)…</button>
+    <button data-act="flipH">قلب أفقي</button><button data-act="flipV">قلب عمودي</button>
+    <button data-act="rotL">تدوير 90° يسار</button><button data-act="rotR">تدوير 90° يمين</button>
+  </div></div>
+  <div class="menu"><button>عمليات المسار</button><div class="dd">
+    <button data-act="union">دمج (اتحاد)</button>
+    <button data-act="intersect">تقاطع</button>
+    <button data-act="subtract">طرح (الأسفل − الباقي)</button>
+    <button data-act="xor">استثناء (XOR)</button><hr>
+    <button data-act="blend">تمازج بين شكلين (Blend)…</button>
+    <button data-act="offset">إزاحة المسار… (توسيع/تقليص)</button>
+    <button data-act="strokeToPath">تحويل الحد (Stroke) إلى مسار</button>
+    <button data-act="trace">تتبع الصورة إلى متجهات (Trace)…</button>
+    <button data-act="toCurves">تحويل إلى منحنيات <small>Ctrl+Q</small></button>
+    <button data-act="attachText">نص على مسار (حدد نصاً ومساراً)</button>
+    <button data-act="detachText">فصل النص عن المسار</button>
+  </div></div>
+  <div class="menu"><button>عرض</button><div class="dd">
+    <button data-act="zoomFit">ملاءمة الصفحة <small>F4</small></button>
+    <button data-act="zoom100">100% <small>Ctrl+1</small></button>
+    <button data-act="zoomIn">تكبير <small>+</small></button>
+    <button data-act="zoomOut">تصغير <small>-</small></button><hr>
+    <button data-act="grid">إظهار الشبكة <small>Ctrl+'</small></button>
+    <button data-act="smart">الدلائل الذكية (محاذاة للكائنات)</button><button data-act="snap">الالتقاط بالشبكة</button><button data-act="clearGuides">مسح الدلائل (Guides)</button><hr>
+    <button data-act="about">عن البرنامج</button>
+  </div></div>
+  <span style="flex:1"></span>
+  <button id="side-toggle" data-act="toggleSide">☰ الخصائص</button>
+  <button data-act="palette" title="Ctrl+K">⌘</button>  <button data-act="undo" title="تراجع">↶</button><button data-act="redo" title="إعادة">↷</button>
+ </header>
+ <div id="main">
+  <aside id="tools"></aside>
+  <section id="stage">
+   <svg id="cv" xmlns="http://www.w3.org/2000/svg">
+    <defs id="defs"></defs>
+    <defs><pattern id="gridpat" width="10" height="10" patternUnits="userSpaceOnUse"><path id="gridpath" d="M10 0H0V10" fill="none" stroke="#8885" stroke-width="0.5"/></pattern></defs>
+    <g id="view">
+     <rect id="pageshadow" fill="#0006"/>
+     <rect id="pagebg" fill="#fff"/>
+     <g id="content"></g>
+     <rect id="gridrect" fill="url(#gridpat)" pointer-events="none" style="display:none"/>
+     <rect id="pageborder" fill="none" stroke="#8aa" stroke-width="1" vector-effect="non-scaling-stroke" pointer-events="none"/>
+     <g id="ov"></g>
+    </g>
+   </svg>
+   <canvas id="rulerH" style="position:absolute;top:0;left:0;pointer-events:none"></canvas><canvas id="rulerV" style="position:absolute;top:0;left:0;pointer-events:none"></canvas><div id="tbar"></div>
+   <textarea id="txted" dir="auto" spellcheck="false"></textarea>
+  </section>
+  <aside id="side">
+    <button id="side-close" data-act="toggleSide">✕ إغلاق</button>
+   <div class="sec" id="props"></div>
+   <div class="sec" id="alignp"></div>
+   <div class="sec"><h4>الطبقات <span class="btns"><button data-lact="addLayer" title="طبقة جديدة">＋</button><button data-lact="delLayer" title="حذف الطبقة">🗑</button><button data-lact="upLayer" title="رفع">▲</button><button data-lact="downLayer" title="خفض">▼</button></span></h4><div id="layers"></div></div>
+  </aside>
+ </div>
+ <div id="touchbar">
+  <button data-act="undo" title="تراجع">↶</button><button data-act="redo" title="إعادة">↷</button><button data-act="toggleShift" title="Shift">⇧</button><button data-act="togglePalStroke" title="الألوان للحد">▭ حد</button>
+  <button data-act="keyEnter">✔ إنهاء</button><button data-act="keyEsc">✖ إلغاء</button>
+  <button data-act="del">🗑</button><button data-act="dup">⧉</button><button data-act="group">تجميع</button><button data-act="ungroup">فك</button>
+  <button data-act="front">⤒</button><button data-act="back">⤓</button>
+  <button data-act="zoomOut">−</button><button data-act="zoomIn">＋</button><button data-act="zoomFit">⛶</button>
+ </div>
+ <footer id="palette"><div id="pal"></div><span id="status"></span></footer>
+</div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<input type="file" id="filein" style="display:none">
+<script>/*__JS__*/</script>
+</body>
+</html>
