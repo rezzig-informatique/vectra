@@ -1,0 +1,10 @@
+{
+  "appId": "com.rezzig.vectra",
+  "productName": "Vectra",
+  "copyright": "Fateh Rezzig - MIT",
+  "directories": { "output": "release/win7" },
+  "files": ["electron/main.js", "electron/app/vectra.html", "package.json"],
+  "electronVersion": "22.3.27",
+  "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "artifactName": "Vectra-${version}-win7-x64.exe" },
+  "portable": { "artifactName": "Vectra-${version}-win7-x64.exe" }
+}
